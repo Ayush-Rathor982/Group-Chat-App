@@ -14,7 +14,7 @@ const userRoutes = require('./routes/userRoutes')
 
 // const errorHandler = require('./middleware/errorHandler');
 
-// require('dotenv').config();
+require('dotenv').config();
 // require('./models')
 
 
@@ -30,8 +30,8 @@ const app = express();
 // app.use(morgan('combined',{stream:accessLogStream}));
 
 app.use(express.static('public'))
-// app.use(express.json());
-// app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 // app.use(cookieParser());
 
 
@@ -59,9 +59,9 @@ app.get('/login', (req, res) => {
     res.sendFile(path.join(__dirname,"views","login.html"));
 });
 
-// app.get('/expense', (req, res) => {
-//     res.sendFile(path.join(__dirname,"views","expense.html"));
-// });
+app.get('/chatWindow', (req, res) => {
+    res.sendFile(path.join(__dirname,"views","chatWindow.html"));
+});
 
 
 

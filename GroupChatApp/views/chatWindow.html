@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Chat Application</title>
+
+    <link rel="stylesheet" href="/css/chatWindow.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="chat-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="sidebar-header">
+                <h2><i class="fa-solid fa-comments"></i> ChatApp</h2>
+                <i class="fa-solid fa-circle-plus new-chat"></i>
+            </div>
+
+            <!-- Search -->
+            <div class="search-box">
+                <i class="fa-solid fa-search"></i>
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search conversations..."
+                >
+            </div>
+
+            <!-- Contact List -->
+            <div class="contact-list" id="contactList">
+
+                <div class="contact active"
+                    data-name="Sarah Wilson"
+                    data-id="sarah">
+
+                    <img src="https://i.pravatar.cc/150?img=47" alt="Sarah">
+
+                    <div class="contact-info">
+                        <h4>Sarah Wilson</h4>
+                        <p>See you soon! 😊</p>
+                    </div>
+
+                    <span class="contact-time">09:42 PM</span>
+                    <span class="online-dot"></span>
+                </div>
+
+                <div class="contact"
+                    data-name="Rahul Sharma"
+                    data-id="rahul">
+
+                    <img src="https://i.pravatar.cc/150?img=12" alt="Rahul">
+
+                    <div class="contact-info">
+                        <h4>Rahul Sharma</h4>
+                        <p>Let's discuss the project...</p>
+                    </div>
+
+                    <span class="contact-time">08:30 PM</span>
+                </div>
+
+                <div class="contact"
+                    data-name="Priya Singh"
+                    data-id="priya">
+
+                    <img src="https://i.pravatar.cc/150?img=44" alt="Priya">
+
+                    <div class="contact-info">
+                        <h4>Priya Singh</h4>
+                        <p>Okay, sounds good!</p>
+                    </div>
+
+                    <span class="contact-time">07:15 PM</span>
+                </div>
+
+                <div class="contact"
+                    data-name="Aman Verma"
+                    data-id="aman">
+
+                    <img src="https://i.pravatar.cc/150?img=11" alt="Aman">
+
+                    <div class="contact-info">
+                        <h4>Aman Verma</h4>
+                        <p>Thanks!</p>
+                    </div>
+
+                    <span class="contact-time">Yesterday</span>
+                </div>
+
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer">
+                <p><i class="fa-solid fa-gear"></i> Settings</p>
+                <p><i class="fa-solid fa-right-from-bracket"></i> Logout</p>
+            </div>
+
+        </aside>
+
+
+        <!-- Main Chat Window -->
+        <main class="chat-window">
+
+            <!-- Chat Header -->
+            <header class="chat-header">
+
+                <div class="user-profile">
+
+                    <img
+                        src="https://i.pravatar.cc/150?img=47"
+                        id="chatAvatar"
+                        alt="Profile"
+                    >
+
+                    <div>
+                        <h3 id="chatName">Sarah Wilson</h3>
+                        <span class="user-status">Online</span>
+                    </div>
+
+                </div>
+
+                <div class="header-actions">
+                    <i class="fa-solid fa-phone"></i>
+                    <i class="fa-solid fa-video"></i>
+                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                </div>
+
+            </header>
+
+
+            <!-- Messages Area -->
+            <section class="messages" id="messages">
+
+                <div class="date-divider">
+                    <span>Today</span>
+                </div>
+
+                <div class="message received">
+                    <div class="message-content">
+                        Hey Ayush! 👋
+                    </div>
+                    <span class="timestamp">09:20 PM</span>
+                </div>
+
+                <div class="message sent">
+                    <div class="message-content">
+                        Hey Sarah! How are you?
+                    </div>
+                    <span class="timestamp">
+                        09:22 PM <i class="fa-solid fa-check-double"></i>
+                    </span>
+                </div>
+
+                <div class="message received">
+                    <div class="message-content">
+                        I'm good! Just working on the project.
+                    </div>
+                    <span class="timestamp">09:25 PM</span>
+                </div>
+
+                <div class="message sent">
+                    <div class="message-content">
+                        Great! Let me know if you need any help.
+                    </div>
+                    <span class="timestamp">
+                        09:28 PM <i class="fa-solid fa-check-double"></i>
+                    </span>
+                </div>
+
+                <div class="message received">
+                    <div class="message-content">
+                        Sure, thanks! 😊
+                    </div>
+                    <span class="timestamp">09:30 PM</span>
+                </div>
+
+            </section>
+
+
+            <!-- Message Input -->
+            <footer class="chat-input-area">
+
+                <div class="input-container">
+
+                    <i class="fa-regular fa-face-smile"></i>
+
+                    <input
+                        type="text"
+                        id="messageInput"
+                        placeholder="Type a message..."
+                        autocomplete="off"
+                    >
+
+                    <i class="fa-solid fa-paperclip"></i>
+                    <i class="fa-solid fa-camera"></i>
+
+                </div>
+
+                <button id="sendButton">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="/js/chatWindow.js"></script>
+
+</body>
+</html>

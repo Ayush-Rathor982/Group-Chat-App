@@ -11,6 +11,8 @@ function handleSignUpForm(event) {
         password: form.password.value
     };
 
+    console.log("User data:", user);
+
     signUp(user);
 
 }
@@ -28,7 +30,7 @@ async function signUp(user) {
         window.location.href = 'http://localhost:3000/login'
 
     } catch (error) {
-        // console.error("Error while signup:", error);
+        console.error("Error while signup:", error);
         alert(error.response?.data?.message || "SignUp Failed");
     }
 }

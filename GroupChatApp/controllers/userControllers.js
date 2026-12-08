@@ -12,9 +12,26 @@ const addUser = async (req,res,next) => {
 
         const {name, email, phone, password} = req.body;
 
+        console.log("user data: ",name, email, phone, password);
+
         const saltRounds = 10
 
         const hashedPassword = await bcrypt.hash(password, saltRounds);
+
+        console.log("hashedPassword",hashedPassword);
+
+        const existingUser = await Users.findOne({
+            where : {
+                email : email
+            }
+        });
+
+        if(existingUser){
+            return res.status(400).json({
+                success: false,
+                message: "User already exists"
+            });
+        }
 
         const user = await Users.create({
             name,
@@ -96,7 +113,6 @@ const checkUser = async (req,res,next) => {
         return res.status(200).json({
             success : true,
             message : "User Loged In Successfully",
-            isPremium : user.isPremium,
             token : token
         });
 
