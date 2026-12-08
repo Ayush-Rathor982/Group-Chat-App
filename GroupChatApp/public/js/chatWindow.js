@@ -1,38 +1,270 @@
 
+// ========================================
+// DOM ELEMENTS
+// ========================================
+
 const messageInput = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
 const messages = document.getElementById("messages");
 
-const contacts = document.querySelectorAll(".contact");
+const contactList = document.getElementById("contactList");
+const searchInput = document.getElementById("searchInput");
 
 const chatName = document.getElementById("chatName");
 const chatAvatar = document.getElementById("chatAvatar");
+const chatStatus = document.getElementById("chatStatus");
+
+const logoutButton = document.getElementById("logoutButton");
+
+
+// ========================================
+// API CONFIGURATION
+// ========================================
 
 const API_URL = "http://localhost:3000/api/messages";
+const USERS_API_URL = "http://localhost:3000/api/users";
 
 const token = localStorage.getItem("token");
-const currentUserId = Number(localStorage.getItem("userId"));
+let currentUserId = null;
 
 let currentReceiverId = null;
 
 
-// Get current time
+// ========================================
+// AXIOS CONFIGURATION
+// ========================================
+
+const axiosConfig = {
+    headers: {
+        Authorization: `Bearer ${token}`
+    }
+};
+
+
+// ========================================
+// FORMAT TIME
+// ========================================
+
 function formatTime(date) {
+
     return new Date(date).toLocaleTimeString("en-US", {
         hour: "2-digit",
         minute: "2-digit",
         hour12: true
     });
+
 }
 
 
-// Scroll to bottom
+// ========================================
+// SCROLL TO BOTTOM
+// ========================================
+
 function scrollToBottom() {
+
     messages.scrollTop = messages.scrollHeight;
+
 }
 
 
-// Display messages
+// ========================================
+// FETCH ALL USERS
+// ========================================
+
+async function fetchUsers() {
+
+    try {
+
+        const response = await axios.get(
+            USERS_API_URL,
+            axiosConfig
+        );
+
+        // Get logged-in user's ID from backend response
+        currentUserId = Number(response.data.currentUserId);
+
+        const users = response.data.data;
+
+        displayUsers(users);
+
+    } catch (error) {
+
+        console.error(
+            "Fetch users error:",
+            error.response?.data || error.message
+        );
+
+        if (error.response?.status === 401) {
+            handleUnauthorized();
+            return;
+        }
+
+        contactList.textContent = "Unable to load users.";
+
+    }
+
+}
+
+
+// ========================================
+// DISPLAY USERS IN SIDEBAR
+// ========================================
+
+function displayUsers(users) {
+
+    contactList.innerHTML = "";
+
+    if (!users || users.length === 0) {
+
+        contactList.textContent = "No other users found.";
+
+        return;
+
+    }
+
+    users.forEach(user => {
+
+        const contact = document.createElement("div");
+
+        contact.classList.add("contact");
+
+        // Actual database user ID
+        contact.dataset.userId = user.id;
+
+        contact.dataset.name = user.name;
+
+        // User avatar
+        const avatar = document.createElement("img");
+
+        avatar.src = user.profileImage ||
+            `https://i.pravatar.cc/150?u=${encodeURIComponent(user.id)}`;
+
+        avatar.alt = user.name;
+
+        // Contact information
+        const contactInfo = document.createElement("div");
+
+        contactInfo.classList.add("contact-info");
+
+        const name = document.createElement("h4");
+
+        name.textContent = user.name;
+
+        const lastMessage = document.createElement("p");
+
+        lastMessage.textContent = "Start a conversation";
+
+        contactInfo.appendChild(name);
+        contactInfo.appendChild(lastMessage);
+
+        contact.appendChild(avatar);
+        contact.appendChild(contactInfo);
+
+        // Click event for selecting a user
+        contact.addEventListener("click", function () {
+
+            selectContact(user, contact);
+
+        });
+
+        contactList.appendChild(contact);
+
+    });
+
+
+    // Automatically select the first user
+    const firstUser = users[0];
+
+    const firstContact = contactList.querySelector(".contact");
+
+    if (firstUser && firstContact) {
+
+        selectContact(firstUser, firstContact);
+
+    }
+
+}
+
+
+// ========================================
+// SELECT CONTACT
+// ========================================
+
+function selectContact(user, contactElement) {
+
+    // Remove previous active class
+    document.querySelectorAll(".contact").forEach(contact => {
+
+        contact.classList.remove("active");
+
+    });
+
+    // Set selected contact active
+    contactElement.classList.add("active");
+
+    currentReceiverId = Number(user.id);
+
+    // Update chat header
+    chatName.textContent = user.name;
+
+    chatAvatar.src = user.profileImage ||
+        `https://i.pravatar.cc/150?u=${encodeURIComponent(user.id)}`;
+
+    chatStatus.textContent = "Chat";
+
+    // Enable message input
+    messageInput.disabled = false;
+    sendButton.disabled = false;
+
+    // Clear previous conversation
+    messages.innerHTML = "";
+
+    // Load conversation from database
+    fetchMessages(currentReceiverId);
+
+}
+
+
+// ========================================
+// FETCH MESSAGES FROM DATABASE
+// ========================================
+
+async function fetchMessages(receiverId) {
+
+    try {
+
+        const response = await axios.get(
+            `${API_URL}/${receiverId}`,
+            axiosConfig
+        );
+
+        // Ensure response belongs to currently selected contact
+        if (Number(receiverId) !== currentReceiverId) {
+            return;
+        }
+
+        displayMessages(response.data.data);
+
+    } catch (error) {
+
+        console.error(
+            "Fetch messages error:",
+            error.response?.data || error.message
+        );
+
+        if (error.response?.status === 401) {
+            handleUnauthorized();
+        }
+
+    }
+
+}
+
+
+// ========================================
+// DISPLAY MESSAGES
+// ========================================
+
 function displayMessages(messageList) {
 
     messages.innerHTML = `
@@ -40,6 +272,20 @@ function displayMessages(messageList) {
             <span>Conversation</span>
         </div>
     `;
+
+    if (!messageList || messageList.length === 0) {
+
+        const emptyMessage = document.createElement("p");
+
+        emptyMessage.classList.add("empty-chat");
+
+        emptyMessage.textContent = "No messages yet. Say hello!";
+
+        messages.appendChild(emptyMessage);
+
+        return;
+
+    }
 
     messageList.forEach(msg => {
 
@@ -52,63 +298,49 @@ function displayMessages(messageList) {
             isSent ? "sent" : "received"
         );
 
+        // Message content
         const content = document.createElement("div");
+
         content.classList.add("message-content");
 
-        // textContent prevents HTML injection
         content.textContent = msg.message;
 
+        // Timestamp
         const timestamp = document.createElement("span");
+
         timestamp.classList.add("timestamp");
 
         timestamp.textContent = formatTime(msg.createdAt);
 
+        // Double tick for sent messages
         if (isSent) {
+
             const tick = document.createElement("i");
+
             tick.className = "fa-solid fa-check-double";
 
             timestamp.appendChild(document.createTextNode(" "));
+
             timestamp.appendChild(tick);
+
         }
 
         messageDiv.appendChild(content);
+
         messageDiv.appendChild(timestamp);
 
         messages.appendChild(messageDiv);
+
     });
 
     scrollToBottom();
+
 }
 
 
-// Fetch previous messages
-async function fetchMessages(receiverId) {
-
-    try {
-
-        const response = await axios.get(
-            `${API_URL}/${receiverId}`,
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
-        );
-
-        displayMessages(response.data.data);
-
-    } catch (error) {
-
-        console.error(
-            "Fetch messages error:",
-            error.response?.data || error.message
-        );
-
-    }
-}
-
-
-// Send message
+// ========================================
+// SEND MESSAGE
+// ========================================
 
 async function sendMessage() {
 
@@ -122,26 +354,31 @@ async function sendMessage() {
 
         sendButton.disabled = true;
 
+        const receiverId = currentReceiverId;
+
         const response = await axios.post(
             API_URL,
             {
-                receiverId: currentReceiverId,
+                receiverId: receiverId,
                 message: message
             },
-            {
-                headers: {
-                    "Authorization": `Bearer ${token}`
-                }
-            }
+            axiosConfig
         );
 
         // Clear input after successful database save
         messageInput.value = "";
 
-        // Display updated conversation
-        await fetchMessages(currentReceiverId);
+        console.log(
+            "Message sent successfully:",
+            response.data
+        );
 
-        console.log("Message sent successfully:", response.data);
+        // Refresh only if the same conversation is still selected
+        if (receiverId === currentReceiverId) {
+
+            await fetchMessages(receiverId);
+
+        }
 
     } catch (error) {
 
@@ -159,17 +396,25 @@ async function sendMessage() {
 
         sendButton.disabled = false;
 
+        messageInput.focus();
+
     }
+
 }
 
 
+// ========================================
+// SEND BUTTON CLICK
+// ========================================
 
-// Send button click
 sendButton.addEventListener("click", sendMessage);
 
 
-// Enter key
-messageInput.addEventListener("keydown", function(event) {
+// ========================================
+// SEND MESSAGE USING ENTER
+// ========================================
+
+messageInput.addEventListener("keydown", function (event) {
 
     if (event.key === "Enter" && !event.shiftKey) {
 
@@ -182,46 +427,78 @@ messageInput.addEventListener("keydown", function(event) {
 });
 
 
-// Switch contacts
-contacts.forEach(contact => {
+// ========================================
+// SEARCH USERS
+// ========================================
 
-    contact.addEventListener("click", function() {
+searchInput.addEventListener("input", function () {
 
-        contacts.forEach(c => c.classList.remove("active"));
+    const searchText = this.value.toLowerCase().trim();
 
-        this.classList.add("active");
+    document.querySelectorAll(".contact").forEach(contact => {
 
-        currentReceiverId = Number(this.dataset.userId);
+        const name = contact.dataset.name.toLowerCase();
 
-        chatName.textContent = this.dataset.name;
-
-        const avatar = this.querySelector("img");
-
-        chatAvatar.src = avatar.src;
-
-        // Load conversation from database
-        fetchMessages(currentReceiverId);
+        contact.style.display = name.includes(searchText)
+            ? "flex"
+            : "none";
 
     });
 
 });
 
 
-// Initial validation and chat loading
-if (!token || !currentUserId) {
+// ========================================
+// LOGOUT
+// ========================================
 
-    alert("Please login first.");
+logoutButton.addEventListener("click", function () {
 
-} else {
+    localStorage.removeItem("token");
 
-    const activeContact = document.querySelector(".contact.active");
+    window.location.href = "/login";
 
-    if (activeContact) {
+});
 
-        currentReceiverId = Number(activeContact.dataset.userId);
 
-        fetchMessages(currentReceiverId);
+// ========================================
+// HANDLE UNAUTHORIZED REQUEST
+// ========================================
+
+function handleUnauthorized() {
+
+    alert("Session expired. Please login again.");
+
+    localStorage.removeItem("token");
+
+    localStorage.removeItem("userId");
+
+    window.location.href = "/login.html";
+
+}
+
+
+// ========================================
+// INITIALIZE CHAT APPLICATION
+// ========================================
+
+async function initializeChat() {
+
+    if (!token) {
+
+        alert("Please login first.");
+
+        window.location.href = "/login";
+
+        return;
 
     }
 
+    // Fetch all users after authentication
+    await fetchUsers();
+
 }
+
+
+// Start application
+initializeChat();

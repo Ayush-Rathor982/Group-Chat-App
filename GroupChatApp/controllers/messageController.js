@@ -1,6 +1,7 @@
 
 const ChatMessage = require("../models/chatMessage");
 const Users = require("../models/Users");
+const { Op } = require("sequelize");
 
 const sendMessage = async (req, res) => {
     try {
@@ -62,16 +63,9 @@ const getMessages = async (req, res) => {
         const senderId = req.user.userId;
         const receiverId = Number(req.params.receiverId);
 
-        if (!Number.isInteger(receiverId) || receiverId <= 0) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid receiver ID"
-            });
-        }
-
-        const conversation = await ChatMessage.findAll({
+        const messages = await ChatMessage.findAll({
             where: {
-                [require("sequelize").Op.or]: [
+                [Op.or]: [
                     {
                         senderId: senderId,
                         receiverId: receiverId
@@ -87,15 +81,15 @@ const getMessages = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            data: conversation
+            data: messages
         });
 
     } catch (error) {
-        console.error("Fetch messages error:", error);
+        console.error("Get messages error:", error);
 
         return res.status(500).json({
             success: false,
-            message: "Internal server error"
+            message: "Unable to fetch messages"
         });
     }
 };

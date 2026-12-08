@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,90 +23,41 @@
         <aside class="sidebar">
 
             <div class="sidebar-header">
-                <h2><i class="fa-solid fa-comments"></i> ChatApp</h2>
+                <h2>
+                    <i class="fa-solid fa-comments"></i>
+                    ChatApp
+                </h2>
+
                 <i class="fa-solid fa-circle-plus new-chat"></i>
             </div>
 
             <!-- Search -->
             <div class="search-box">
                 <i class="fa-solid fa-search"></i>
+
                 <input
                     type="text"
                     id="searchInput"
-                    placeholder="Search conversations..."
+                    placeholder="Search users..."
                 >
             </div>
 
-            <!-- Contact List -->
+            <!-- Dynamic Contact List -->
             <div class="contact-list" id="contactList">
-
-                <div class="contact active"
-                    data-name="Sarah Wilson"
-                    data-id="sarah" 
-                    data-user-id="1">
-
-                    <img src="https://i.pravatar.cc/150?img=47" alt="Sarah">
-
-                    <div class="contact-info">
-                        <h4>Sarah Wilson</h4>
-                        <p>See you soon! 😊</p>
-                    </div>
-
-                    <span class="contact-time">09:42 PM</span>
-                    <span class="online-dot"></span>
-                </div>
-
-                <div class="contact"
-                    data-name="Rahul Sharma"
-                    data-id="rahul"
-                    data-user-id="2">
-
-                    <img src="https://i.pravatar.cc/150?img=12" alt="Rahul">
-
-                    <div class="contact-info">
-                        <h4>Rahul Sharma</h4>
-                        <p>Let's discuss the project...</p>
-                    </div>
-
-                    <span class="contact-time">08:30 PM</span>
-                </div>
-
-                <div class="contact"
-                    data-name="Priya Singh"
-                    data-id="priya"
-                    data-user-id="3">
-
-                    <img src="https://i.pravatar.cc/150?img=44" alt="Priya">
-
-                    <div class="contact-info">
-                        <h4>Priya Singh</h4>
-                        <p>Okay, sounds good!</p>
-                    </div>
-
-                    <span class="contact-time">07:15 PM</span>
-                </div>
-
-                <div class="contact"
-                    data-name="Aman Verma"
-                    data-id="aman"
-                    data-user-id="4">
-
-                    <img src="https://i.pravatar.cc/150?img=11" alt="Aman">
-
-                    <div class="contact-info">
-                        <h4>Aman Verma</h4>
-                        <p>Thanks!</p>
-                    </div>
-
-                    <span class="contact-time">Yesterday</span>
-                </div>
-
+                <!-- Users will be loaded here from database -->
             </div>
 
             <!-- Sidebar Footer -->
             <div class="sidebar-footer">
-                <p><i class="fa-solid fa-gear"></i> Settings</p>
-                <p><i class="fa-solid fa-right-from-bracket"></i> Logout</p>
+                <p>
+                    <i class="fa-solid fa-gear"></i>
+                    Settings
+                </p>
+
+                <p id="logoutButton" style="cursor: pointer;">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+                </p>
             </div>
 
         </aside>
@@ -120,14 +72,16 @@
                 <div class="user-profile">
 
                     <img
-                        src="https://i.pravatar.cc/150?img=47"
+                        src="https://i.pravatar.cc/150?img=1"
                         id="chatAvatar"
                         alt="Profile"
                     >
 
                     <div>
-                        <h3 id="chatName">Sarah Wilson</h3>
-                        <span class="user-status">Online</span>
+                        <h3 id="chatName">Select a contact</h3>
+                        <span class="user-status" id="chatStatus">
+                            Choose a user to start chatting
+                        </span>
                     </div>
 
                 </div>
@@ -144,47 +98,8 @@
             <!-- Messages Area -->
             <section class="messages" id="messages">
 
-                <div class="date-divider">
-                    <span>Today</span>
-                </div>
-
-                <div class="message received">
-                    <div class="message-content">
-                        Hey Ayush! 👋
-                    </div>
-                    <span class="timestamp">09:20 PM</span>
-                </div>
-
-                <div class="message sent">
-                    <div class="message-content">
-                        Hey Sarah! How are you?
-                    </div>
-                    <span class="timestamp">
-                        09:22 PM <i class="fa-solid fa-check-double"></i>
-                    </span>
-                </div>
-
-                <div class="message received">
-                    <div class="message-content">
-                        I'm good! Just working on the project.
-                    </div>
-                    <span class="timestamp">09:25 PM</span>
-                </div>
-
-                <div class="message sent">
-                    <div class="message-content">
-                        Great! Let me know if you need any help.
-                    </div>
-                    <span class="timestamp">
-                        09:28 PM <i class="fa-solid fa-check-double"></i>
-                    </span>
-                </div>
-
-                <div class="message received">
-                    <div class="message-content">
-                        Sure, thanks! 😊
-                    </div>
-                    <span class="timestamp">09:30 PM</span>
+                <div class="empty-chat">
+                    Select a contact to view messages.
                 </div>
 
             </section>
@@ -202,6 +117,7 @@
                         id="messageInput"
                         placeholder="Type a message..."
                         autocomplete="off"
+                        disabled
                     >
 
                     <i class="fa-solid fa-paperclip"></i>
@@ -209,7 +125,7 @@
 
                 </div>
 
-                <button id="sendButton">
+                <button id="sendButton" disabled>
                     <i class="fa-solid fa-paper-plane"></i>
                 </button>
 
@@ -219,7 +135,12 @@
 
     </div>
 
+    <!-- Axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <!-- Frontend JavaScript -->
     <script src="/js/chatWindow.js"></script>
 
 </body>
+
 </html>

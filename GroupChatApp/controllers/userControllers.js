@@ -6,6 +6,46 @@ const jwt = require('jsonwebtoken');
 const mySecretKey = process.env.mySecretKey
 
 
+const getAllUsers = async (req, res) => {
+
+    try {
+
+        const currentUserId = req.user.userId;
+
+        const users = await Users.findAll({
+
+            attributes: ["id", "name"],
+
+            where: {
+                id: {
+                    [require("sequelize").Op.ne]: currentUserId
+                }
+            },
+
+            order: [["name", "ASC"]]
+
+        });
+
+        return res.status(200).json({
+            success: true,
+            data: users,
+            currentUserId: currentUserId
+        });
+
+    } catch (error) {
+
+        console.error("Get users error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch users"
+        });
+
+    }
+
+};
+
+
 const addUser = async (req,res,next) => {
 
     try {
@@ -130,4 +170,5 @@ const checkUser = async (req,res,next) => {
 module.exports = {
     addUser,
     checkUser,
+    getAllUsers
 }

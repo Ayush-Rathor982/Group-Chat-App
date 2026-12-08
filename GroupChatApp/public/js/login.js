@@ -20,17 +20,12 @@ async function isValidUser(user) {
 
         alert("user loged in successfully!");
         
-        const isPremium = result.data.isPremium
         const token = result.data.token;
         
         localStorage.setItem('token', token);
-        
-        if(isPremium){
-            window.location.href = 'http://localhost:3000/premium';
-        }
-        else{
-            window.location.href = 'http://localhost:3000/expense';
-        }
+
+        window.location.href = 'http://localhost:3000/chatWindow';
+
 
     } catch (error) {
         // console.error("Error while Login:", error);

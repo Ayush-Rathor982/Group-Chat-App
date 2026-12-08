@@ -22,6 +22,8 @@ require('./models')
 
 const app = express();
 
+const server = http.createServer(app);
+
 
 // const accessLogStream = fs.createWriteStream(
 //     path.join(__dirname,'access.log'),
@@ -37,6 +39,7 @@ app.use(express.urlencoded({ extended: true }));
 
 
 app.use('/users',userRoutes);
+app.use("/api/users", userRoutes);
 app.use("/api/messages", messageRoutes);
 
 // app.use('/expenses',expenseRoutes);
