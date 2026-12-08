@@ -6,7 +6,8 @@ const db = require('./utils/db-connection')
 // const morgan = require('morgan')
 
 
-const userRoutes = require('./routes/userRoutes')
+const userRoutes = require('./routes/userRoutes');
+const messageRoutes = require('./routes/messageRoutes');
 // const expenseRoutes = require('./routes/expenseRoutes')
 // const paymentRoutes = require('./routes/paymentRoutes');
 // const premiumRoutes = require('./routes/premiumRoutes');
@@ -15,7 +16,7 @@ const userRoutes = require('./routes/userRoutes')
 // const errorHandler = require('./middleware/errorHandler');
 
 require('dotenv').config();
-// require('./models')
+require('./models')
 
 
 
@@ -36,6 +37,8 @@ app.use(express.urlencoded({ extended: true }));
 
 
 app.use('/users',userRoutes);
+app.use("/api/messages", messageRoutes);
+
 // app.use('/expenses',expenseRoutes);
 // app.use('/password',passwordRoutes);
 // app.use('/payment', paymentRoutes);

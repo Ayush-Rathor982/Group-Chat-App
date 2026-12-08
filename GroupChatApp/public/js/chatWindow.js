@@ -3,100 +3,70 @@ const messageInput = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
 const messages = document.getElementById("messages");
 
-const searchInput = document.getElementById("searchInput");
 const contacts = document.querySelectorAll(".contact");
 
 const chatName = document.getElementById("chatName");
 const chatAvatar = document.getElementById("chatAvatar");
 
-// Contact messages (demo data)
-const chatData = {
-    sarah: {
-        name: "Sarah Wilson",
-        avatar: "https://i.pravatar.cc/150?img=47",
-        messages: [
-            { text: "Hey Ayush! 👋", type: "received", time: "09:20 PM" },
-            { text: "Hey Sarah! How are you?", type: "sent", time: "09:22 PM" },
-            { text: "I'm good! Just working on the project.", type: "received", time: "09:25 PM" },
-            { text: "Great! Let me know if you need any help.", type: "sent", time: "09:28 PM" },
-            { text: "Sure, thanks! 😊", type: "received", time: "09:30 PM" }
-        ]
-    },
+const API_URL = "http://localhost:3000/api/messages";
 
-    rahul: {
-        name: "Rahul Sharma",
-        avatar: "https://i.pravatar.cc/150?img=12",
-        messages: [
-            { text: "Hey Ayush!", type: "received", time: "08:20 PM" },
-            { text: "What's happening with the project?", type: "received", time: "08:25 PM" },
-            { text: "I'm working on the backend.", type: "sent", time: "08:28 PM" }
-        ]
-    },
+const token = localStorage.getItem("token");
+const currentUserId = Number(localStorage.getItem("userId"));
 
-    priya: {
-        name: "Priya Singh",
-        avatar: "https://i.pravatar.cc/150?img=44",
-        messages: [
-            { text: "Did you complete the task?", type: "received", time: "07:10 PM" },
-            { text: "Yes, it's completed!", type: "sent", time: "07:12 PM" },
-            { text: "Okay, sounds good!", type: "received", time: "07:15 PM" }
-        ]
-    },
+let currentReceiverId = null;
 
-    aman: {
-        name: "Aman Verma",
-        avatar: "https://i.pravatar.cc/150?img=11",
-        messages: [
-            { text: "Thanks for your help!", type: "received", time: "Yesterday" },
-            { text: "You're welcome!", type: "sent", time: "Yesterday" }
-        ]
-    }
-};
-
-let currentChat = "sarah";
 
 // Get current time
-function getCurrentTime() {
-    return new Date().toLocaleTimeString("en-US", {
+function formatTime(date) {
+    return new Date(date).toLocaleTimeString("en-US", {
         hour: "2-digit",
         minute: "2-digit",
         hour12: true
     });
 }
 
-// Scroll to latest message
+
+// Scroll to bottom
 function scrollToBottom() {
     messages.scrollTop = messages.scrollHeight;
 }
 
+
 // Display messages
-function displayMessages() {
+function displayMessages(messageList) {
 
     messages.innerHTML = `
         <div class="date-divider">
-            <span>Today</span>
+            <span>Conversation</span>
         </div>
     `;
 
-    const chat = chatData[currentChat];
-
-    chat.messages.forEach(msg => {
+    messageList.forEach(msg => {
 
         const messageDiv = document.createElement("div");
-        messageDiv.classList.add("message", msg.type);
+
+        const isSent = Number(msg.senderId) === currentUserId;
+
+        messageDiv.classList.add(
+            "message",
+            isSent ? "sent" : "received"
+        );
 
         const content = document.createElement("div");
         content.classList.add("message-content");
-        content.textContent = msg.text;
+
+        // textContent prevents HTML injection
+        content.textContent = msg.message;
 
         const timestamp = document.createElement("span");
         timestamp.classList.add("timestamp");
 
-        timestamp.textContent = msg.time;
+        timestamp.textContent = formatTime(msg.createdAt);
 
-        if (msg.type === "sent") {
+        if (isSent) {
             const tick = document.createElement("i");
             tick.className = "fa-solid fa-check-double";
+
             timestamp.appendChild(document.createTextNode(" "));
             timestamp.appendChild(tick);
         }
@@ -110,42 +80,112 @@ function displayMessages() {
     scrollToBottom();
 }
 
+
+// Fetch previous messages
+async function fetchMessages(receiverId) {
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/${receiverId}`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to fetch messages");
+        }
+
+        displayMessages(result.data);
+
+    } catch (error) {
+
+        console.error("Fetch messages error:", error);
+
+    }
+}
+
+
 // Send message
-function sendMessage() {
+async function sendMessage() {
 
-    const text = messageInput.value.trim();
+    const message = messageInput.value.trim();
 
-    if (text === "") {
+    if (!message || !currentReceiverId) {
         return;
     }
 
-    const newMessage = {
-        text: text,
-        type: "sent",
-        time: getCurrentTime()
-    };
+    try {
 
-    chatData[currentChat].messages.push(newMessage);
+        sendButton.disabled = true;
 
-    messageInput.value = "";
+        const response = await fetch(API_URL, {
 
-    displayMessages();
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+
+            body: JSON.stringify({
+                receiverId: currentReceiverId,
+                message: message
+            })
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Message sending failed");
+        }
+
+        // Clear input after successful database save
+        messageInput.value = "";
+
+        // Display saved message
+        await fetchMessages(currentReceiverId);
+
+    } catch (error) {
+
+        console.error("Send message error:", error);
+
+        alert(error.message);
+
+    } finally {
+
+        sendButton.disabled = false;
+
+    }
 }
+
 
 // Send button click
 sendButton.addEventListener("click", sendMessage);
 
-// Send message using Enter key
+
+// Enter key
 messageInput.addEventListener("keydown", function(event) {
 
     if (event.key === "Enter" && !event.shiftKey) {
+
         event.preventDefault();
+
         sendMessage();
+
     }
 
 });
 
-// Switch between contacts
+
+// Switch contacts
 contacts.forEach(contact => {
 
     contact.addEventListener("click", function() {
@@ -154,36 +194,37 @@ contacts.forEach(contact => {
 
         this.classList.add("active");
 
-        currentChat = this.dataset.id;
+        currentReceiverId = Number(this.dataset.userId);
 
-        const chat = chatData[currentChat];
+        chatName.textContent = this.dataset.name;
 
-        chatName.textContent = chat.name;
-        chatAvatar.src = chat.avatar;
+        const avatar = this.querySelector("img");
 
-        messageInput.value = "";
+        chatAvatar.src = avatar.src;
 
-        displayMessages();
-    });
-
-});
-
-// Search contacts
-searchInput.addEventListener("input", function() {
-
-    const searchValue = this.value.toLowerCase();
-
-    contacts.forEach(contact => {
-
-        const name = contact.dataset.name.toLowerCase();
-
-        contact.style.display = name.includes(searchValue)
-            ? "flex"
-            : "none";
+        // Load conversation from database
+        fetchMessages(currentReceiverId);
 
     });
 
 });
 
-// Initial chat
-displayMessages();
+
+// Initial validation and chat loading
+if (!token || !currentUserId) {
+
+    alert("Please login first.");
+
+} else {
+
+    const activeContact = document.querySelector(".contact.active");
+
+    if (activeContact) {
+
+        currentReceiverId = Number(activeContact.dataset.userId);
+
+        fetchMessages(currentReceiverId);
+
+    }
+
+}
