@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Expense Tracker</title>
+    <link rel="stylesheet" href="../public/css/style.css">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="container">
+        <div class="signup-card">
+
+            <div class="profile-icon">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+
+            <h1>Login Account</h1>
+            <p class="subtitle">Join us and get started today!</p>
+
+            <form onsubmit="handleLoginForm(event)">
+
+                <div class="form-group">
+                    <label for="email">Email / Phone Number</label>
+                    <div class="input-box">
+                        <i class="fa-regular fa-envelope"></i>
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="Enter your email"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-box">
+                        <i class="fa-solid fa-lock"></i>
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Create a password"
+                            required
+                        >
+                        <i class="fa-regular fa-eye-slash eye-icon"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="signup-btn">
+                    Log In <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+            <div class="frogotPassword-text">
+                Forgot Password?
+                <a href="http://localhost:3000/password/forgotPassword">Click here</a>
+            </div>
+
+            <div class="login-text">
+                Don't have an account?
+                <a href="http://localhost:3000/signup">Sign UP</a>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <!-- <script src="/js/login.js"></script> -->
+</body>
+</html>
