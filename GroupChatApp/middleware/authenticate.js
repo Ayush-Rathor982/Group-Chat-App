@@ -2,6 +2,8 @@
 const jwt = require("jsonwebtoken");
 require("dotenv").config();
 
+const mySecretKey = process.env.mySecretKey
+
 const authenticate = (req, res, next) => {
 
     try {
@@ -22,8 +24,10 @@ const authenticate = (req, res, next) => {
         // Verify JWT token
         const decoded = jwt.verify(
             token,
-            process.env.JWT_SECRET
+            mySecretKey
         );
+
+        console.log("Decoded token:", decoded);
 
         // Attach logged-in user information
         req.user = decoded;

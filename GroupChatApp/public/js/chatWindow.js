@@ -86,33 +86,30 @@ async function fetchMessages(receiverId) {
 
     try {
 
-        const response = await fetch(
+        const response = await axios.get(
             `${API_URL}/${receiverId}`,
             {
-                method: "GET",
                 headers: {
-                    "Authorization": `Bearer ${token}`
+                    Authorization: `Bearer ${token}`
                 }
             }
         );
 
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.message || "Unable to fetch messages");
-        }
-
-        displayMessages(result.data);
+        displayMessages(response.data.data);
 
     } catch (error) {
 
-        console.error("Fetch messages error:", error);
+        console.error(
+            "Fetch messages error:",
+            error.response?.data || error.message
+        );
 
     }
 }
 
 
 // Send message
+
 async function sendMessage() {
 
     const message = messageInput.value.trim();
@@ -125,39 +122,38 @@ async function sendMessage() {
 
         sendButton.disabled = true;
 
-        const response = await fetch(API_URL, {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`
-            },
-
-            body: JSON.stringify({
+        const response = await axios.post(
+            API_URL,
+            {
                 receiverId: currentReceiverId,
                 message: message
-            })
-
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.message || "Message sending failed");
-        }
+            },
+            {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
 
         // Clear input after successful database save
         messageInput.value = "";
 
-        // Display saved message
+        // Display updated conversation
         await fetchMessages(currentReceiverId);
+
+        console.log("Message sent successfully:", response.data);
 
     } catch (error) {
 
-        console.error("Send message error:", error);
+        console.error(
+            "Send message error:",
+            error.response?.data || error.message
+        );
 
-        alert(error.message);
+        alert(
+            error.response?.data?.message ||
+            "Message sending failed"
+        );
 
     } finally {
 
@@ -165,6 +161,7 @@ async function sendMessage() {
 
     }
 }
+
 
 
 // Send button click

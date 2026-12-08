@@ -4,7 +4,7 @@ const Users = require("../models/Users");
 
 const sendMessage = async (req, res) => {
     try {
-        const senderId = req.user.id;
+        const senderId = req.user.userId;
 
         const { receiverId, message } = req.body;
 
@@ -59,7 +59,7 @@ const sendMessage = async (req, res) => {
 
 const getMessages = async (req, res) => {
     try {
-        const senderId = req.user.id;
+        const senderId = req.user.userId;
         const receiverId = Number(req.params.receiverId);
 
         if (!Number.isInteger(receiverId) || receiverId <= 0) {
