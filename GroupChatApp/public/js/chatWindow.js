@@ -345,11 +345,81 @@ function displayMessages(messageList) {
 // SEND MESSAGE
 // ========================================
 
+// async function sendMessage() {
+
+//     const message = messageInput.value.trim();
+
+//     if (!message || !currentReceiverId) {
+//         return;
+//     }
+
+//     try {
+
+//         sendButton.disabled = true;
+
+//         const receiverId = currentReceiverId;
+
+//         const response = await axios.post(
+//             API_URL,
+//             {
+//                 receiverId: receiverId,
+//                 message: message
+//             },
+//             axiosConfig
+//         );
+
+//         // Clear input after successful database save
+//         messageInput.value = "";
+
+//         console.log(
+//             "Message sent successfully:",
+//             response.data
+//         );
+
+//         // Refresh only if the same conversation is still selected
+//         if (receiverId === currentReceiverId) {
+
+//             await fetchMessages(receiverId);
+
+//         }
+
+//     } catch (error) {
+
+//         console.error(
+//             "Send message error:",
+//             error.response?.data || error.message
+//         );
+
+//         alert(
+//             error.response?.data?.message ||
+//             "Message sending failed"
+//         );
+
+//     } finally {
+
+//         sendButton.disabled = false;
+
+//         messageInput.focus();
+
+//     }
+
+// }
+
+
+
+
+
 async function sendMessage() {
 
     const message = messageInput.value.trim();
 
     if (!message || !currentReceiverId) {
+        return;
+    }
+
+    // Check Socket.IO connection
+    if (!socket || !socket.connected) {
+        alert("Not connected to chat server. Please try again.");
         return;
     }
 
@@ -359,51 +429,52 @@ async function sendMessage() {
 
         const receiverId = currentReceiverId;
 
-        const response = await axios.post(
-            API_URL,
+        // Send message through Socket.IO
+        socket.emit(
+            "send_message",
             {
                 receiverId: receiverId,
                 message: message
             },
-            axiosConfig
+            async (response) => {
+
+                if (!response || !response.success) {
+                    alert(response?.message || "Message sending failed");
+                    sendButton.disabled = false;
+                    return;
+                }
+
+                console.log(
+                    "Message sent successfully:",
+                    response.data
+                );
+
+                // Clear input after successful database save
+                messageInput.value = "";
+
+                // Refresh only if the same conversation is selected
+                if (receiverId === currentReceiverId) {
+                    await fetchMessages(receiverId);
+                }
+
+                sendButton.disabled = false;
+                messageInput.focus();
+            }
         );
-
-        // Clear input after successful database save
-        messageInput.value = "";
-
-        console.log(
-            "Message sent successfully:",
-            response.data
-        );
-
-        // Refresh only if the same conversation is still selected
-        if (receiverId === currentReceiverId) {
-
-            await fetchMessages(receiverId);
-
-        }
 
     } catch (error) {
 
-        console.error(
-            "Send message error:",
-            error.response?.data || error.message
-        );
+        console.error("Send message error:", error);
 
-        alert(
-            error.response?.data?.message ||
-            "Message sending failed"
-        );
-
-    } finally {
+        alert("Message sending failed");
 
         sendButton.disabled = false;
-
-        messageInput.focus();
-
     }
-
 }
+
+
+
+
 
 
 // ========================================
