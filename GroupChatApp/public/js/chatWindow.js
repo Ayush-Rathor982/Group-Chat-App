@@ -26,8 +26,11 @@ const USERS_API_URL = "http://localhost:3000/api/users";
 
 const token = localStorage.getItem("token");
 let currentUserId = null;
-
 let currentReceiverId = null;
+
+let socket = null;
+// let shouldReconnect = true;
+
 
 
 // ========================================
@@ -448,11 +451,34 @@ searchInput.addEventListener("input", function () {
 });
 
 
+
+
+// ========================================
+// DISCONNECT SOCKET
+// ========================================
+
+function disconnectSocket() {
+    if (socket) {
+        socket.disconnect();
+        socket = null;
+    }
+}
+
+
+
 // ========================================
 // LOGOUT
 // ========================================
 
 logoutButton.addEventListener("click", function () {
+
+    // shouldReconnect = false;
+
+    // if (socket) {
+    //     socket.close();
+    // }
+
+    disconnectSocket();
 
     localStorage.removeItem("token");
 
@@ -467,15 +493,135 @@ logoutButton.addEventListener("click", function () {
 
 function handleUnauthorized() {
 
+    disconnectSocket();
+
     alert("Session expired. Please login again.");
 
     localStorage.removeItem("token");
 
-    localStorage.removeItem("userId");
-
     window.location.href = "/login.html";
 
 }
+
+
+// ========================================
+// INITIALIZE CHAT APPLICATION THROUGH WEBSOCKETs
+// ========================================
+
+// function connectWebSocket() {
+
+//     const protocol =
+//         window.location.protocol === "https:" ? "wss:" : "ws:";
+
+//     const wsUrl =
+//         `${protocol}//${window.location.host}/ws?token=${encodeURIComponent(token)}`;
+
+//     console.log("Connecting to WebSocket:", wsUrl);
+
+//     socket = new WebSocket(wsUrl);
+
+//     socket.onopen = () => {
+//         console.log("WebSocket connected successfully");
+//     };
+
+//     socket.onmessage = (event) => {
+
+//         const response = JSON.parse(event.data);
+
+//         if (response.type === "new_message") {
+
+//             const message = response.data;
+
+//             // Refresh only the currently selected conversation
+//             if (
+//                 currentReceiverId &&
+//                 (
+//                     Number(message.senderId) === currentReceiverId ||
+//                     Number(message.receiverId) === currentReceiverId
+//                 )
+//             ) {
+//                 fetchMessages(currentReceiverId);
+//             }
+//         }
+//     };
+
+//     socket.onclose = () => {
+
+//         console.log("WebSocket disconnected");
+
+//         if (shouldReconnect) {
+//             setTimeout(connectWebSocket, 2000);
+//         }
+//     };
+
+//     socket.onerror = (error) => {
+//         console.error("WebSocket error:", error);
+//     };
+// }
+
+
+
+// ========================================
+// SOCKET.IO CONNECTION
+// ========================================
+
+function connectSocket() {
+    if (socket) {
+        socket.disconnect();
+    }
+
+    socket = io("http://localhost:3000", {
+        auth: {
+            token: token
+        }
+    });
+
+    // Connection successful
+    socket.on("connect", () => {
+        console.log("Connected to Socket.IO server");
+        console.log("Socket ID:", socket.id);
+    });
+
+    // Receive new messages
+    socket.on("new_message", (payload) => {
+        console.log("New message received:", payload);
+
+        // Supports either a direct message object or { data: message }
+        const message = payload.data || payload;
+
+        if (!currentReceiverId || !currentUserId) {
+            return;
+        }
+
+        // Check whether this message belongs to the open conversation
+        const isCurrentConversation =
+            (
+                Number(message.senderId) === currentUserId &&
+                Number(message.receiverId) === currentReceiverId
+            ) ||
+            (
+                Number(message.senderId) === currentReceiverId &&
+                Number(message.receiverId) === currentUserId
+            );
+
+        if (isCurrentConversation) {
+            fetchMessages(currentReceiverId);
+        }
+    });
+
+    // Connection error
+    socket.on("connect_error", (error) => {
+        console.error("Socket connection error:", error.message);
+    });
+
+    // Disconnection
+    socket.on("disconnect", (reason) => {
+        console.log("Socket disconnected:", reason);
+    });
+}
+
+
+
 
 
 // ========================================
@@ -493,6 +639,10 @@ async function initializeChat() {
         return;
 
     }
+
+    // connectWebSocket();
+
+    connectSocket();
 
     // Fetch all users after authentication
     await fetchUsers();

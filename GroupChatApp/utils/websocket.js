@@ -1,39 +1,47 @@
 const WebSocket = require("ws");
 const jwt = require("jsonwebtoken");
 
+const mySecretKey = process.env.mySecretKey
+
 const clients = new Map();
 
 const initializeWebSocket = (server) => {
+
+    console.log("Initializing WebSocket server...");
 
     const wss = new WebSocket.Server({
         server,
         path: "/ws"
     });
 
+    console.log("WebSocket server initialized");
+
     wss.on("connection", (ws, req) => {
+
+        console.log("New WebSocket connection received!");
 
         try {
             const url = new URL(req.url, "http://localhost");
             const token = url.searchParams.get("token");
+
+            console.log("Token received:", !!token);
 
             if (!token) {
                 ws.close(1008, "Authentication required");
                 return;
             }
 
-            const decoded = jwt.verify(
-                token,
-                process.env.JWT_SECRET
-            );
+            const decoded = jwt.verify(token, mySecretKey);
 
-            const userId = Number(decoded.id);
+            const userId = Number(decoded.userId);
+
+            console.log("Authenticated user ID:", userId);
 
             if (!Number.isInteger(userId) || userId <= 0) {
                 ws.close(1008, "Invalid user");
                 return;
             }
 
-            // Store this user's connection
             if (!clients.has(userId)) {
                 clients.set(userId, new Set());
             }
@@ -41,6 +49,7 @@ const initializeWebSocket = (server) => {
             clients.get(userId).add(ws);
 
             console.log(`User ${userId} connected to WebSocket`);
+            console.log("Clients:", clients);
 
             ws.on("close", () => {
 
@@ -55,6 +64,7 @@ const initializeWebSocket = (server) => {
                 }
 
                 console.log(`User ${userId} disconnected`);
+                console.log("Updated clients:", clients);
             });
 
         } catch (error) {

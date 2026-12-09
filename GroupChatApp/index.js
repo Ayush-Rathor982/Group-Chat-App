@@ -1,5 +1,7 @@
 const express = require('express');
 const path = require('path');
+const http = require('http');
+const { Server } = require("socket.io");
 // const fs = require('fs')
 const db = require('./utils/db-connection')
 // const cookieParser = require('cookie-parser');
@@ -24,6 +26,14 @@ const app = express();
 
 const server = http.createServer(app);
 
+const { initializeSocket } = require("./utils/socket");
+
+
+// Initialize Socket.IO
+const io = initializeSocket(server);
+
+// Make Socket.IO available inside Express controllers
+app.set("io", io);
 
 // const accessLogStream = fs.createWriteStream(
 //     path.join(__dirname,'access.log'),
@@ -75,7 +85,7 @@ app.get('/chatWindow', (req, res) => {
 const port = process.env.PORT || 3000
 
 db.sync({force:true}).then(()=>{
-    app.listen(port, () => {
+    server.listen(port, () => {
           console.log('Server is running on port 3000');
      })
 }).catch(err => {

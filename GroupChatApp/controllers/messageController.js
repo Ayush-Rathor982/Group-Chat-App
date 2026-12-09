@@ -2,6 +2,9 @@
 const ChatMessage = require("../models/chatMessage");
 const Users = require("../models/Users");
 const { Op } = require("sequelize");
+const { sendToUser } = require("../utils/websocket");
+
+
 
 const sendMessage = async (req, res) => {
     try {
@@ -36,6 +39,22 @@ const sendMessage = async (req, res) => {
             senderId,
             receiverId,
             message: message.trim()
+        });
+
+
+        // Prepare message data
+        const messageData = savedMessage.toJSON();
+
+        // Notify sender
+        sendToUser(senderId, {
+            type: "new_message",
+            data: messageData
+        });
+
+        // Notify receiver
+        sendToUser(receiverId, {
+            type: "new_message",
+            data: messageData
         });
 
         return res.status(201).json({
