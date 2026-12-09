@@ -1,7 +1,7 @@
 require("dotenv").config();
 const { Server } = require("socket.io");
 const socketAuth = require('./middleware')
-const chatHandler = require('./handlers/chat');
+const chatHandler = require('./handlers/personalChat');
 
 
 module.exports = (server) => {
