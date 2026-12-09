@@ -5,13 +5,7 @@ const jwt = require("jsonwebtoken");
 let io;
 
 const initializeSocket = (server) => {
-    io = new Server(server, {
-        cors: {
-            // Change this if your frontend runs on another port
-            origin: process.env.CLIENT_URL || "http://127.0.0.1:5500",
-            methods: ["GET", "POST"]
-        }
-    });
+    io = new Server(server);
 
     // Authenticate every Socket.IO connection
     io.use((socket, next) => {

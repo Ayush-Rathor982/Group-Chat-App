@@ -2,7 +2,8 @@
 const ChatMessage = require("../models/chatMessage");
 const Users = require("../models/Users");
 const { Op } = require("sequelize");
-const { sendToUser } = require("../utils/websocket");
+// const { sendToUser } = require("../utils/websocket");
+const { getIO } = require("../utils/socket");
 
 
 
@@ -42,20 +43,37 @@ const sendMessage = async (req, res) => {
         });
 
 
-        // Prepare message data
+        // // Prepare message data
+        // const messageData = savedMessage.toJSON();
+
+        // // Notify sender
+        // sendToUser(senderId, {
+        //     type: "new_message",
+        //     data: messageData
+        // });
+
+        // // Notify receiver
+        // sendToUser(receiverId, {
+        //     type: "new_message",
+        //     data: messageData
+        // });
+
         const messageData = savedMessage.toJSON();
 
-        // Notify sender
-        sendToUser(senderId, {
-            type: "new_message",
-            data: messageData
-        });
+        // Get Socket.IO instance
+        const io = getIO();
 
         // Notify receiver
-        sendToUser(receiverId, {
-            type: "new_message",
-            data: messageData
-        });
+        io.to(String(receiverId)).emit(
+            "new_message",
+            messageData
+        );
+
+        // Notify sender (including other open tabs/devices)
+        io.to(String(senderId)).emit(
+            "new_message",
+            messageData
+        );
 
         return res.status(201).json({
             success: true,
