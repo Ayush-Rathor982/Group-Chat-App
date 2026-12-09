@@ -1,7 +1,7 @@
 const express = require('express');
 const path = require('path');
 const http = require('http');
-const { Server } = require("socket.io");
+const socketIO = require('./socket_io');
 // const fs = require('fs')
 const db = require('./utils/db-connection')
 // const cookieParser = require('cookie-parser');
@@ -10,12 +10,6 @@ const db = require('./utils/db-connection')
 
 const userRoutes = require('./routes/userRoutes');
 const messageRoutes = require('./routes/messageRoutes');
-// const expenseRoutes = require('./routes/expenseRoutes')
-// const paymentRoutes = require('./routes/paymentRoutes');
-// const premiumRoutes = require('./routes/premiumRoutes');
-// const passwordRoutes = require('./routes/passwordRoutes')
-
-// const errorHandler = require('./middleware/errorHandler');
 
 require('dotenv').config();
 require('./models')
@@ -26,11 +20,12 @@ const app = express();
 
 const server = http.createServer(app);
 
-const { initializeSocket } = require("./utils/socket");
+socketIO(server);
 
+// const { initializeSocket } = require("./utils/socket");
 
-// Initialize Socket.IO
-initializeSocket(server);
+// // Initialize Socket.IO
+// initializeSocket(server);
 
 // // Make Socket.IO available inside Express controllers
 // app.set("io", io);
@@ -51,13 +46,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/users',userRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/messages", messageRoutes);
-
-// app.use('/expenses',expenseRoutes);
-// app.use('/password',passwordRoutes);
-// app.use('/payment', paymentRoutes);
-// app.use('/premium',premiumRoutes)
-
-// app.use(errorHandler);
 
 
 
