@@ -1,7 +1,7 @@
 require("dotenv").config();
 const { Server } = require("socket.io");
 const socketAuth = require('./middleware')
-const chatHandler = require('./handlers/personalChat');
+const personalChatHandler = require('./handlers/personalChat');
 
 
 module.exports = (server) => {
@@ -30,7 +30,7 @@ module.exports = (server) => {
         // SEND MESSAGE THROUGH SOCKET
         // ========================================
 
-        chatHandler(io, socket, senderId);
+        personalChatHandler(io, socket, senderId);
 
         // Handle disconnect
         socket.on("disconnect", (reason) => {
