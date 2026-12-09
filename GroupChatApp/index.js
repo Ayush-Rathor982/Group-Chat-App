@@ -10,6 +10,7 @@ const db = require('./utils/db-connection')
 
 const userRoutes = require('./routes/userRoutes');
 const messageRoutes = require('./routes/messageRoutes');
+const groupRoutes = require("./routes/groupRoutes");
 
 require('dotenv').config();
 require('./models')
@@ -46,6 +47,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/users',userRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/messages", messageRoutes);
+app.use("/api/groups", groupRoutes);
 
 
 

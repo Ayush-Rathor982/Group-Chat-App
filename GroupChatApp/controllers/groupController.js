@@ -1,0 +1,168 @@
+
+const ChatGroup = require("../models/ChatGroup");
+const GroupMember = require("../models/GroupMember");
+const Users = require("../models/Users");
+
+// Create a group
+exports.createGroup = async (req, res) => {
+    try {
+        const userId = Number(req.user.userId);
+        const { name, memberIds = [] } = req.body;
+
+        if (!name || !name.trim() || !Array.isArray(memberIds)) {
+            return res.status(400).json({
+                success: false,
+                message: "Group name and valid members are required"
+            });
+        }
+
+        const ids = [...new Set([
+            userId,
+            ...memberIds.map(Number)
+        ])];
+
+        if (ids.some(id => !Number.isInteger(id) || id <= 0)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid member ID"
+            });
+        }
+
+        const users = await Users.findAll({
+            where: { id: ids }
+        });
+
+        if (users.length !== ids.length) {
+            return res.status(400).json({
+                success: false,
+                message: "One or more users do not exist"
+            });
+        }
+
+        const group = await ChatGroup.create({
+            name: name.trim(),
+            createdBy: userId
+        });
+
+        await GroupMember.bulkCreate(
+            ids.map(id => ({
+                groupId: group.id,
+                userId: id,
+                role: id === userId ? "admin" : "member"
+            }))
+        );
+
+        return res.status(201).json({
+            success: true,
+            message: "Group created successfully",
+            data: group
+        });
+
+    } catch (error) {
+        console.error("Create group error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to create group"
+        });
+    }
+};
+
+
+// Get groups belonging to logged-in user
+exports.getMyGroups = async (req, res) => {
+    try {
+        const userId = Number(req.user.userId);
+
+        const memberships = await GroupMember.findAll({
+            where: { userId },
+            include: [{
+                model: ChatGroup
+            }]
+        });
+
+        return res.status(200).json({
+            success: true,
+            data: memberships
+        });
+
+    } catch (error) {
+        console.error("Get groups error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch groups"
+        });
+    }
+};
+
+
+// Add a member (only group admin)
+exports.addMember = async (req, res) => {
+    try {
+        const userId = Number(req.user.userId);
+        const groupId = Number(req.params.groupId);
+        const newUserId = Number(req.body.userId);
+
+        if (
+            !Number.isInteger(groupId) || groupId <= 0 ||
+            !Number.isInteger(newUserId) || newUserId <= 0
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid group or user ID"
+            });
+        }
+
+        const admin = await GroupMember.findOne({
+            where: {
+                groupId,
+                userId,
+                role: "admin"
+            }
+        });
+
+        if (!admin) {
+            return res.status(403).json({
+                success: false,
+                message: "Only group admins can add members"
+            });
+        }
+
+        const user = await Users.findByPk(newUserId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        const [membership, created] = await GroupMember.findOrCreate({
+            where: { groupId, userId: newUserId },
+            defaults: {
+                groupId,
+                userId: newUserId,
+                role: "member"
+            }
+        });
+
+        if (!created) {
+            return res.status(409).json({
+                success: false,
+                message: "User is already a group member"
+            });
+        }
+
+        return res.status(201).json({
+            success: true,
+            message: "Member added successfully",
+            data: membership
+        });
+
+    } catch (error) {
+        console.error("Add member error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to add member"
+        });
+    }
+};

@@ -1,6 +1,9 @@
 
 const Users = require("./Users");
 const ChatMessage = require("./chatMessage");
+const ChatGroup = require("./ChatGroup");
+const GroupMember = require("./GroupMember");
+const GroupMessage = require("./GroupMessage");
 
 // Sender relationship
 Users.hasMany(ChatMessage, {
@@ -25,7 +28,24 @@ ChatMessage.belongsTo(Users, {
 });
 
 
+ChatGroup.hasMany(GroupMember, { foreignKey: "groupId" });
+GroupMember.belongsTo(ChatGroup, { foreignKey: "groupId" });
+
+Users.hasMany(GroupMember, { foreignKey: "userId" });
+GroupMember.belongsTo(Users, { foreignKey: "userId" });
+
+ChatGroup.hasMany(GroupMessage, { foreignKey: "groupId" });
+GroupMessage.belongsTo(ChatGroup, { foreignKey: "groupId" });
+
+Users.hasMany(GroupMessage, { foreignKey: "senderId" });
+GroupMessage.belongsTo(Users, { foreignKey: "senderId" });
+
+
 module.exports = {
     Users,
-    ChatMessage
+    ChatMessage,
+    ChatGroup,
+    GroupMember,
+    GroupMessage
 }
+
