@@ -28,8 +28,13 @@ const token = localStorage.getItem("token");
 let currentUserId = null;
 let currentReceiverId = null;
 
+let currentGroupId = null;
+let activeChatType = "private";
+
 let socket = null;
 // let shouldReconnect = true;
+
+
 
 
 
@@ -195,36 +200,30 @@ function displayUsers(users) {
 
 function selectContact(user, contactElement) {
 
-    // Remove previous active class
-    document.querySelectorAll(".contact").forEach(contact => {
-
-        contact.classList.remove("active");
-
+    document.querySelectorAll(".contact, .group-item").forEach(element => {
+        element.classList.remove("active");
     });
 
-    // Set selected contact active
     contactElement.classList.add("active");
+
+    currentGroupId = null;
+    activeChatType = "private";
 
     currentReceiverId = Number(user.id);
 
-    // Update chat header
     chatName.textContent = user.name;
 
     chatAvatar.src = user.profileImage ||
         `https://i.pravatar.cc/150?u=${encodeURIComponent(user.id)}`;
 
-    chatStatus.textContent = "Chat";
+    chatStatus.textContent = "Private Chat";
 
-    // Enable message input
     messageInput.disabled = false;
     sendButton.disabled = false;
 
-    // Clear previous conversation
     messages.innerHTML = "";
 
-    // Load conversation from database
     fetchMessages(currentReceiverId);
-
 }
 
 
@@ -410,6 +409,13 @@ function displayMessages(messageList) {
 
 
 async function sendMessage() {
+
+    if (activeChatType === "group") {
+
+        // await sendGroupMessage();
+        return;
+
+    }
 
     const message = messageInput.value.trim();
 
@@ -723,3 +729,5 @@ async function initializeChat() {
 
 // Start application
 initializeChat();
+
+

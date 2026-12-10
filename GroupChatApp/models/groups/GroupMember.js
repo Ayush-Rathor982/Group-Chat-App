@@ -1,6 +1,6 @@
 
 const { DataTypes } = require("sequelize");
-const sequelize = require("../utils/db-connection");
+const sequelize = require("../../utils/db-connection");
 
 const GroupMember = sequelize.define("GroupMember", {
     id: {

@@ -1,6 +1,7 @@
 
-const ChatGroup = require("../models/ChatGroup");
-const GroupMember = require("../models/GroupMember");
+const ChatGroup = require("../models/groups/ChatGroup");
+const GroupMember = require("../models/groups/GroupMember");
+const GroupMessage = require("../models/groups/GroupMessage");
 const Users = require("../models/Users");
 
 // Create a group
@@ -165,4 +166,91 @@ exports.addMember = async (req, res) => {
             message: "Unable to add member"
         });
     }
+};
+
+
+
+
+// ========================================
+// GET GROUP MESSAGES
+// ========================================
+
+exports.getGroupMessages = async (req, res) => {
+
+    try {
+
+        const userId = Number(req.user.userId);
+        const groupId = Number(req.params.groupId);
+
+        // Validate group ID
+        if (!Number.isInteger(groupId) || groupId <= 0) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid group ID"
+            });
+
+        }
+
+        // Check whether user belongs to this group
+        const membership = await GroupMember.findOne({
+            where: {
+                groupId: groupId,
+                userId: userId
+            }
+        });
+
+        if (!membership) {
+
+            return res.status(403).json({
+                success: false,
+                message: "You are not a member of this group"
+            });
+
+        }
+
+        // Fetch messages from GroupMessage table
+        const groupMessages = await GroupMessage.findAll({
+
+            where: {
+                groupId: groupId
+            },
+
+            include: [
+                {
+                    model: Users,
+                    attributes: ["id", "name"]
+                }
+            ],
+
+            order: [
+                ["createdAt", "ASC"]
+            ]
+
+        });
+
+        return res.status(200).json({
+
+            success: true,
+
+            message: "Group messages fetched successfully",
+
+            data: groupMessages
+
+        });
+
+    } catch (error) {
+
+        console.error("Get group messages error:", error);
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: "Unable to fetch group messages"
+
+        });
+
+    }
+
 };

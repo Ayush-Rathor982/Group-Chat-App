@@ -1,9 +1,9 @@
 
 const Users = require("./Users");
 const ChatMessage = require("./chatMessage");
-const ChatGroup = require("./ChatGroup");
-const GroupMember = require("./GroupMember");
-const GroupMessage = require("./GroupMessage");
+const ChatGroup = require("./groups/ChatGroup");
+const GroupMember = require("./groups/GroupMember");
+const GroupMessage = require("./groups/GroupMessage");
 
 // Sender relationship
 Users.hasMany(ChatMessage, {

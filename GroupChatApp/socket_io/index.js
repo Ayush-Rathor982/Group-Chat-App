@@ -3,9 +3,9 @@ const { Server } = require("socket.io");
 const socketAuth = require('./middleware')
 const personalChatHandler = require('./handlers/personalChat');
 
-const GroupMember = require("../models/GroupMember");
-const GroupMessage = require("../models/GroupMessage");
-const ChatGroup = require("../models/ChatGroup");
+const GroupMember = require("../models/groups/GroupMember");
+const GroupMessage = require("../models/groups/GroupMessage");
+const ChatGroup = require("../models/groups/ChatGroup");
 
 
 module.exports = (server) => {

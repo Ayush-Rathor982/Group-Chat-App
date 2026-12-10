@@ -10,7 +10,6 @@
 
     <link rel="stylesheet" href="/css/chatWindow.css">
 
-    <!-- Font Awesome -->
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
@@ -28,7 +27,12 @@
                     ChatApp
                 </h2>
 
-                <i class="fa-solid fa-circle-plus new-chat"></i>
+                <!-- Create Group Button -->
+                <button id="createGroupButton" class="new-chat"
+                    title="Create Group" type="button">
+                    <i class="fa-solid fa-users"></i>
+                    <i class="fa-solid fa-plus"></i>
+                </button>
             </div>
 
             <!-- Search -->
@@ -38,13 +42,32 @@
                 <input
                     type="text"
                     id="searchInput"
-                    placeholder="Search users..."
+                    placeholder="Search users and groups..."
                 >
             </div>
 
-            <!-- Dynamic Contact List -->
-            <div class="contact-list" id="contactList">
-                <!-- Users will be loaded here from database -->
+            <!-- Groups Section -->
+            <div class="sidebar-section">
+                <h3>
+                    <i class="fa-solid fa-user-group"></i>
+                    My Groups
+                </h3>
+
+                <div class="group-list" id="groupList">
+                    <p class="sidebar-empty">No groups yet.</p>
+                </div>
+            </div>
+
+            <!-- Contacts Section -->
+            <div class="sidebar-section">
+                <h3>
+                    <i class="fa-solid fa-users"></i>
+                    Contacts
+                </h3>
+
+                <div class="contact-list" id="contactList">
+                    <!-- Users loaded from database -->
+                </div>
             </div>
 
             <!-- Sidebar Footer -->
@@ -66,7 +89,6 @@
         <!-- Main Chat Window -->
         <main class="chat-window">
 
-            <!-- Chat Header -->
             <header class="chat-header">
 
                 <div class="user-profile">
@@ -78,9 +100,10 @@
                     >
 
                     <div>
-                        <h3 id="chatName">Select a contact</h3>
+                        <h3 id="chatName">Select a contact or group</h3>
+
                         <span class="user-status" id="chatStatus">
-                            Choose a user to start chatting
+                            Choose a conversation to start chatting
                         </span>
                     </div>
 
@@ -99,7 +122,7 @@
             <section class="messages" id="messages">
 
                 <div class="empty-chat">
-                    Select a contact to view messages.
+                    Select a contact or group to view messages.
                 </div>
 
             </section>
@@ -120,7 +143,17 @@
                         disabled
                     >
 
-                    <i class="fa-solid fa-paperclip"></i>
+                    <!-- <i class="fa-solid fa-paperclip"></i> -->
+                     <input
+                        type="file"
+                        id="mediaInput"
+                        accept="image/*,video/mp4,application/pdf,text/plain"
+                        hidden
+                    >
+
+                    <button type="button" id="attachButton">
+                        <i class="fa-solid fa-paperclip"></i>
+                    </button>
                     <i class="fa-solid fa-camera"></i>
 
                 </div>
@@ -135,15 +168,73 @@
 
     </div>
 
-    <!-- Axios -->
+
+    <!-- ================================== -->
+    <!-- CREATE GROUP MODAL -->
+    <!-- ================================== -->
+
+    <div id="createGroupModal" class="group-modal">
+
+        <div class="group-modal-content">
+
+            <div class="group-modal-header">
+                <h2>
+                    <i class="fa-solid fa-users"></i>
+                    Create New Group
+                </h2>
+
+                <button id="closeGroupModal" type="button"
+                    class="close-modal">
+                    &times;
+                </button>
+            </div>
+
+            <form id="createGroupForm">
+
+                <label for="groupName">Group Name</label>
+
+                <input
+                    type="text"
+                    id="groupName"
+                    placeholder="Enter group name"
+                    maxlength="100"
+                    required
+                >
+
+                <label>Select Group Members</label>
+
+                <div id="groupUserList" class="group-user-list">
+                    Loading users...
+                </div>
+
+                <div class="group-modal-actions">
+
+                    <button type="button" id="cancelGroupButton">
+                        Cancel
+                    </button>
+
+                    <button type="submit" id="submitGroupButton">
+                        <i class="fa-solid fa-plus"></i>
+                        Create Group
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 
     <script src="https://cdn.socket.io/4.8.4/socket.io.min.js"></script>
 
-    <!-- Frontend JavaScript -->
     <script src="/js/chatWindow.js"></script>
     <script src="/js/groupChatWindow.js"></script>
+    <script src="/js/media.js"></script>
 
 </body>
-
 </html>
