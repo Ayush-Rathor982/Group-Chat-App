@@ -22,15 +22,15 @@ const app = express();
 
 const server = http.createServer(app);
 
-socketIO(server);
+const io =socketIO(server);
 
 // const { initializeSocket } = require("./utils/socket");
 
 // // Initialize Socket.IO
 // initializeSocket(server);
 
-// // Make Socket.IO available inside Express controllers
-// app.set("io", io);
+// Make Socket.IO available inside Express controllers
+app.set("io", io);
 
 // const accessLogStream = fs.createWriteStream(
 //     path.join(__dirname,'access.log'),

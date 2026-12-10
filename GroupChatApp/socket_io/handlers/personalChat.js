@@ -44,7 +44,8 @@ module.exports = (io, socket, senderId) =>{
             const savedMessage = await ChatMessage.create({
                 senderId: senderId,
                 receiverId: receiverId,
-                message: message.trim()
+                message: message.trim(),
+                messageType: "text"
             });
 
             const messageData = savedMessage.toJSON();

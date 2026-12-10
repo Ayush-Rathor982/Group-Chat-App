@@ -541,11 +541,78 @@
         }
     }
 
+    window.fetchGroupMessages = fetchGroupMessages;
+
 
 
     // ========================================
     // DISPLAY GROUP MESSAGES
     // ========================================
+
+    // function displayGroupMessages(messageList) {
+
+    //     messages.innerHTML = `
+    //         <div class="date-divider">
+    //             <span>Group Conversation</span>
+    //         </div>
+    //     `;
+
+    //     if (!messageList || messageList.length === 0) {
+
+    //         const emptyMessage = document.createElement("p");
+
+    //         emptyMessage.classList.add("empty-chat");
+
+    //         emptyMessage.textContent = "No messages in this group yet.";
+
+    //         messages.appendChild(emptyMessage);
+
+    //         return;
+    //     }
+
+    //     messageList.forEach(msg => {
+
+    //         const messageDiv = document.createElement("div");
+
+    //         const isSent = Number(msg.senderId) === currentUserId;
+
+    //         messageDiv.classList.add(
+    //             "message",
+    //             isSent ? "sent" : "received"
+    //         );
+
+    //         // Show sender name for received messages
+    //         if (!isSent) {
+
+    //             const senderName = document.createElement("small");
+
+    //             senderName.textContent =
+    //                 msg.User?.name || msg.senderName || "User";
+
+    //             messageDiv.appendChild(senderName);
+    //         }
+
+    //         const content = document.createElement("div");
+
+    //         content.classList.add("message-content");
+
+    //         content.textContent = msg.message;
+
+    //         const timestamp = document.createElement("span");
+
+    //         timestamp.classList.add("timestamp");
+
+    //         timestamp.textContent = formatTime(msg.createdAt);
+
+    //         messageDiv.appendChild(content);
+    //         messageDiv.appendChild(timestamp);
+
+    //         messages.appendChild(messageDiv);
+
+    //     });
+
+    //     scrollToBottom();
+    // }
 
     function displayGroupMessages(messageList) {
 
@@ -572,7 +639,7 @@
 
             const messageDiv = document.createElement("div");
 
-            const isSent = Number(msg.senderId) === currentUserId;
+            const isSent = Number(msg.senderId) === Number(currentUserId);
 
             messageDiv.classList.add(
                 "message",
@@ -594,7 +661,21 @@
 
             content.classList.add("message-content");
 
-            content.textContent = msg.message;
+            // Handle media messages
+            if (
+                msg.messageType === "image" ||
+                msg.messageType === "video" ||
+                msg.messageType === "document"
+            ) {
+
+                content.appendChild(createMediaElement(msg));
+
+            } else {
+
+                // Handle normal text messages
+                content.textContent = msg.message || "";
+
+            }
 
             const timestamp = document.createElement("span");
 
@@ -602,7 +683,20 @@
 
             timestamp.textContent = formatTime(msg.createdAt);
 
+            // Show double ticks for sent messages
+            if (isSent) {
+
+                const tick = document.createElement("i");
+
+                tick.className = "fa-solid fa-check-double";
+
+                timestamp.appendChild(document.createTextNode(" "));
+
+                timestamp.appendChild(tick);
+            }
+
             messageDiv.appendChild(content);
+
             messageDiv.appendChild(timestamp);
 
             messages.appendChild(messageDiv);

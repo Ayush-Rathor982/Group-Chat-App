@@ -262,10 +262,87 @@ async function fetchMessages(receiverId) {
 
 }
 
+window.fetchMessages = fetchMessages;
+
 
 // ========================================
 // DISPLAY MESSAGES
 // ========================================
+
+// function displayMessages(messageList) {
+
+//     messages.innerHTML = `
+//         <div class="date-divider">
+//             <span>Conversation</span>
+//         </div>
+//     `;
+
+//     if (!messageList || messageList.length === 0) {
+
+//         const emptyMessage = document.createElement("p");
+
+//         emptyMessage.classList.add("empty-chat");
+
+//         emptyMessage.textContent = "No messages yet. Say hello!";
+
+//         messages.appendChild(emptyMessage);
+
+//         return;
+
+//     }
+
+//     messageList.forEach(msg => {
+
+//         const messageDiv = document.createElement("div");
+
+//         const isSent = Number(msg.senderId) === currentUserId;
+
+//         messageDiv.classList.add(
+//             "message",
+//             isSent ? "sent" : "received"
+//         );
+
+//         // Message content
+//         const content = document.createElement("div");
+
+//         content.classList.add("message-content");
+
+//         content.textContent = msg.message;
+
+//         // Timestamp
+//         const timestamp = document.createElement("span");
+
+//         timestamp.classList.add("timestamp");
+
+//         timestamp.textContent = formatTime(msg.createdAt);
+
+//         // Double tick for sent messages
+//         if (isSent) {
+
+//             const tick = document.createElement("i");
+
+//             tick.className = "fa-solid fa-check-double";
+
+//             timestamp.appendChild(document.createTextNode(" "));
+
+//             timestamp.appendChild(tick);
+
+//         }
+
+//         messageDiv.appendChild(content);
+
+//         messageDiv.appendChild(timestamp);
+
+//         messages.appendChild(messageDiv);
+
+//     });
+
+//     scrollToBottom();
+
+// }
+
+
+
 
 function displayMessages(messageList) {
 
@@ -286,35 +363,58 @@ function displayMessages(messageList) {
         messages.appendChild(emptyMessage);
 
         return;
-
     }
 
     messageList.forEach(msg => {
 
         const messageDiv = document.createElement("div");
 
-        const isSent = Number(msg.senderId) === currentUserId;
+        const isSent =
+            Number(msg.senderId) === Number(currentUserId);
 
         messageDiv.classList.add(
             "message",
             isSent ? "sent" : "received"
         );
 
-        // Message content
+        // ========================================
+        // MESSAGE CONTENT
+        // ========================================
+
         const content = document.createElement("div");
 
         content.classList.add("message-content");
 
-        content.textContent = msg.message;
+        // Check whether message contains media
+        if (
+            msg.messageType === "image" ||
+            msg.messageType === "video" ||
+            msg.messageType === "document"
+        ) {
 
-        // Timestamp
+            content.appendChild(createMediaElement(msg));
+
+        } else {
+
+            // Normal text message
+            content.textContent = msg.message || "";
+
+        }
+
+        // ========================================
+        // TIMESTAMP
+        // ========================================
+
         const timestamp = document.createElement("span");
 
         timestamp.classList.add("timestamp");
 
         timestamp.textContent = formatTime(msg.createdAt);
 
-        // Double tick for sent messages
+        // ========================================
+        // DOUBLE TICK FOR SENT MESSAGES
+        // ========================================
+
         if (isSent) {
 
             const tick = document.createElement("i");
@@ -324,8 +424,11 @@ function displayMessages(messageList) {
             timestamp.appendChild(document.createTextNode(" "));
 
             timestamp.appendChild(tick);
-
         }
+
+        // ========================================
+        // APPEND ELEMENTS
+        // ========================================
 
         messageDiv.appendChild(content);
 
@@ -336,8 +439,8 @@ function displayMessages(messageList) {
     });
 
     scrollToBottom();
-
 }
+
 
 
 // ========================================

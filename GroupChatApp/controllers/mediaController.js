@@ -173,107 +173,111 @@ exports.uploadMedia = async (req, res) => {
         // SAVE MESSAGE IN DATABASE
         // ========================================
 
-        // const messageData = {
+        const messageData = {
 
-        //     senderId,
+            senderId,
 
-        //     message: caption,
+            message: caption,
 
-        //     messageType,
+            messageType,
 
-        //     mediaKey: key,
+            mediaKey: key,
 
-        //     originalName: file.originalname,
+            originalName: file.originalname,
 
-        //     mimeType: file.mimetype
+            mimeType: file.mimetype
 
-        // };
+        };
 
-        // if (chatType === "private") {
+        if (chatType === "private") {
 
-        //     savedMessage = await ChatMessage.create({
+            savedMessage = await ChatMessage.create({
 
-        //         ...messageData,
+                ...messageData,
 
-        //         receiverId: Number(receiverId)
+                receiverId: Number(receiverId)
 
-        //     });
+            });
 
-        // } else {
+        } else {
 
-        //     savedMessage = await GroupMessage.create({
+            savedMessage = await GroupMessage.create({
 
-        //         ...messageData,
+                ...messageData,
 
-        //         groupId: Number(groupId)
+                groupId: Number(groupId)
 
-        //     });
+            });
 
-        // }
+        }
+
+        console.log("Message saved in database:", savedMessage.toJSON());
 
         // ========================================
         // GENERATE TEMPORARY MEDIA URL
         // ========================================
 
-        // const mediaUrl = await getSignedUrl(
-        //     s3,
-        //     new GetObjectCommand({
-        //         Bucket: process.env.AWS_BUCKET_NAME,
-        //         Key: key
-        //     }),
-        //     {
-        //         expiresIn: 3600
-        //     }
-        // );
+        const mediaUrl = await getSignedUrl(
+            s3,
+            new GetObjectCommand({
+                Bucket: process.env.AWS_BUCKET_NAME,
+                Key: key
+            }),
+            {
+                expiresIn: 3600
+            }
+        );
 
         // ========================================
         // SOCKET.IO BROADCAST
         // ========================================
 
-        // const io = req.app.get("io");
+        const io = req.app.get("io");
 
-        // const payload = {
+        console.log("io: ", io);
 
-        //     id: savedMessage.id,
+        const payload = {
 
-        //     senderId,
+            id: savedMessage.id,
 
-        //     receiverId: chatType === "private"
-        //         ? Number(receiverId)
-        //         : null,
+            senderId,
 
-        //     groupId: chatType === "group"
-        //         ? Number(groupId)
-        //         : null,
+            receiverId: chatType === "private"
+                ? Number(receiverId)
+                : null,
 
-        //     message: caption,
+            groupId: chatType === "group"
+                ? Number(groupId)
+                : null,
 
-        //     messageType,
+            message: caption,
 
-        //     mediaKey: key,
+            messageType,
 
-        //     mediaUrl,
+            mediaKey: key,
 
-        //     originalName: file.originalname,
+            mediaUrl,
 
-        //     mimeType: file.mimetype,
+            originalName: file.originalname,
 
-        //     createdAt: savedMessage.createdAt
+            mimeType: file.mimetype,
 
-        // };
+            createdAt: savedMessage.createdAt
 
-        // if (chatType === "private") {
+        };
 
-        //     io.to(String(senderId))
-        //         .to(String(receiverId))
-        //         .emit("new_message", payload);
+        if (chatType === "private") {
 
-        // } else {
+            io.to(String(senderId))
+                .to(String(receiverId))
+                .emit("new_message", payload);
 
-        //     io.to(`group_${groupId}`)
-        //         .emit("new_group_message", payload);
+        } else {
 
-        // }
+            io.to(`group_${groupId}`)
+                .emit("new_group_message", payload);
+
+        }
 
         return res.status(201).json({
 
