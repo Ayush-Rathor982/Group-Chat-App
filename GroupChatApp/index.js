@@ -4,6 +4,9 @@ const http = require('http');
 const socketIO = require('./socket_io');
 // const fs = require('fs')
 const db = require('./utils/db-connection')
+// const ArchivedChatMessage = require("./ArchivedChatMessage");
+// const ArchivedGroupMessage = require("./ArchivedGroupMessage");
+const { archiveJob } = require("./jobs/archiveMessages");
 // const cookieParser = require('cookie-parser');
 // const morgan = require('morgan')
 
@@ -73,6 +76,7 @@ app.get('/chatWindow', (req, res) => {
 
 
 
+archiveJob.start();
 
 const port = process.env.PORT || 3000
 
